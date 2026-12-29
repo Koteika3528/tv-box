@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+<group android:name="root">
+<path android:pathData="M2.3,24.0H45.7" android:strokeColor="#8CFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round"/>
+<path android:name="progressBar" android:pathData="M2.3,24.0H45.7" android:strokeColor="#FFFAFAFA" android:strokeWidth="4.6" android:strokeLineCap="round" android:trimPathStart="0" android:trimPathEnd="0.02"/>
+</group>
+</vector>

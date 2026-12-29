@@ -1,0 +1,11 @@
+# built and downloaded, never publish
+/work/
+/keys/
+*.iso
+*.img
+*.apk
+*.jks
+*.pem
+*.pub
+*.pass
+__pycache__/

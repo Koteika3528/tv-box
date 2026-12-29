@@ -1,0 +1,18 @@
+# IR remote: Linux codes that irmapd assigns, see Remote.java
+key 103 DPAD_UP
+key 108 DPAD_DOWN
+key 105 DPAD_LEFT
+key 106 DPAD_RIGHT
+key 352 DPAD_CENTER
+key 28 DPAD_CENTER
+key 158 BACK
+key 172 HOME
+key 139 MENU
+key 377 TV
+key 401 PROG_BLUE
+key 241 TV_INPUT
+key 115 VOLUME_UP
+key 114 VOLUME_DOWN
+key 113 VOLUME_MUTE
+key 164 MEDIA_PLAY_PAUSE
+key 116 POWER

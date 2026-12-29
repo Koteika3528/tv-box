@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kotik TV</string>
+    <string name="remote">Настройка пульта</string>
+    <style name="Tv" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorAccent">#A5D8FF</item>
+        <item name="android:alertDialogTheme">@style/Ask</item>
+        <item name="android:windowAnimationStyle">@style/Fade</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
+    <string name="update">Обновление системы</string>
+    <style name="Ask" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/ask</item>
+        <item name="android:colorAccent">#A5D8FF</item>
+        <item name="android:backgroundDimAmount">0.6</item>
+        <item name="android:selectableItemBackground">@drawable/pick</item>
+        <item name="android:buttonBarButtonStyle">@style/AskButton</item>
+        <item name="android:listChoiceBackgroundIndicator">@drawable/pick</item>
+    </style>
+    <style name="AskButton" parent="@android:style/Widget.Material.Button.Borderless.Colored">
+        <item name="android:background">@drawable/pick</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:minWidth">120dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+    </style>
+    <style name="Fade">
+        <item name="android:activityOpenEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityOpenExitAnimation">@android:anim/fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityCloseExitAnimation">@android:anim/fade_out</item>
+    </style>
+    <string name="mouse">Указатель для Chrome</string>
+</resources>
