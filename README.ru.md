@@ -8,6 +8,24 @@ Android TV для маленького компьютера на Intel (Celeron 
 
 **Готового образа здесь нет, и свой, пожалуйста, не выкладывай.** Внутри программы Google и прослойка для ARM, раздавать их могут только владельцы. Здесь лишь мои исходники, остальное берёшь сам.
 
+
+<p align="center"><img src="docs/home.jpg" width="820" alt="Главный экран"></p>
+<p align="center"><img src="docs/panel.jpg" width="405" alt="Быстрые настройки"> <img src="docs/apps.jpg" width="405" alt="Все приложения"></p>
+
+## Своя флешка одной командой
+
+Собирать программы не нужно. Скачай [tv-box-1.0.tar.gz](https://github.com/Koteika3528/tv-box/releases/download/v1.0/tv-box-1.0.tar.gz), распакуй в Linux, скачай LineageOS TV x86 21.0 для 64-битных машин и MindTheGapps 14.0.0 x86_64 ATV, потом:
+
+```
+sudo apt install p7zip-full unzip squashfs-tools erofs-utils cpio curl xorriso mtools dosfstools \
+  grub-efi-amd64-bin grub-common attr python3-pil ffmpeg
+TVBOX_LOCALE=ru-RU TVBOX_TZ=Europe/Moscow ./make-stick.sh LINEAGE.iso GAPPS.zip
+```
+
+Получится `tv-box.iso`: запиши его на флешку (Rufus, GPT, UEFI) и выключи Secure Boot. **Установщик стирает выбранный диск целиком.** Нужно 30 ГБ места и минут пять.
+
+Главный экран отдельно: [tv-box-launcher-1.0.apk](https://github.com/Koteika3528/tv-box/releases/download/v1.0/tv-box-launcher-1.0.apk) для Android TV 14.
+
 ## Что здесь моё
 
 | Папка | Что |

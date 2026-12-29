@@ -61,14 +61,14 @@ final class Panel extends FrameLayout {
 
         LinearLayout top = new LinearLayout(a);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.addView(Ui.text(a, "Настройки", 31, true), new LinearLayout.LayoutParams(0, -2, 1));
+        top.addView(Ui.text(a, Ui.t("Настройки", "Settings"), 31, true), new LinearLayout.LayoutParams(0, -2, 1));
         TextView off = Ui.action(a, Ui.OFF, "", 46, 23);
-        off.setContentDescription("Питание");
+        off.setContentDescription(Ui.t("Питание", "Power"));
         off.setOnClickListener(v -> power());
         top.addView(off, new LinearLayout.LayoutParams(px(52), px(46)));
         box.addView(top, new LinearLayout.LayoutParams(-1, px(52)));
 
-        net = new Card("Сеть");
+        net = new Card(Ui.t("Сеть", "Network"));
         net.setOnClickListener(v -> open(android.provider.Settings.ACTION_WIFI_SETTINGS, null));
         bt = new Card("Bluetooth");
         bt.setOnClickListener(v -> bluetooth());
@@ -92,14 +92,14 @@ final class Panel extends FrameLayout {
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, 0, 1);
         sp.topMargin = px(8);
         box.addView(scroll, sp);
-        sleep = row(Ui.MOON, "Таймер сна", null);
-        out = row(Ui.VOL, "Выход звука", null);
+        sleep = row(Ui.MOON, Ui.t("Таймер сна", "Sleep timer"), null);
+        out = row(Ui.VOL, Ui.t("Выход звука", "Sound output"), null);
         out.tall();
-        screen = row(Ui.SCREEN, "Экран и обои", null);
-        row(Ui.REMOTE, "Пульт", () -> go(new Intent(act, Remote.class)));
-        update = row(Ui.UPDATE, "Обновления", () -> go(new Intent(act, Update.class)));
-        row(Ui.GEAR, "Все настройки", () -> open(android.provider.Settings.ACTION_SETTINGS, null));
-        row(Ui.OFF, "Спящий режим", this::sleepNow);
+        screen = row(Ui.SCREEN, Ui.t("Экран и обои", "Screen and wallpaper"), null);
+        row(Ui.REMOTE, Ui.t("Пульт", "Remote"), () -> go(new Intent(act, Remote.class)));
+        update = row(Ui.UPDATE, Ui.t("Обновления", "Updates"), () -> go(new Intent(act, Update.class)));
+        row(Ui.GEAR, Ui.t("Все настройки", "All settings"), () -> open(android.provider.Settings.ACTION_SETTINGS, null));
+        row(Ui.OFF, Ui.t("Спящий режим", "Sleep"), this::sleepNow);
         arm();
     }
 
@@ -156,37 +156,37 @@ final class Panel extends FrameLayout {
         ConnectivityManager cm = act.getSystemService(ConnectivityManager.class);
         NetworkCapabilities n = cm.getNetworkCapabilities(cm.getActiveNetwork());
         boolean wifi = n != null && n.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
-        net.set(wifi ? Ui.WIFI : Ui.LAN, n == null ? "Нет сети" : wifi ? "Wi-Fi" : "Кабель", n != null);
+        net.set(wifi ? Ui.WIFI : Ui.LAN, n == null ? Ui.t("Нет сети", "No network") : wifi ? "Wi-Fi" : Ui.t("Кабель", "Ethernet"), n != null);
         BluetoothAdapter b = adapter();
         boolean on = b != null && b.isEnabled();
-        bt.set(Ui.BT, b == null ? "Нет" : on ? "Вкл." : "Выкл.", on);
+        bt.set(Ui.BT, b == null ? Ui.t("Нет", "None") : on ? Ui.t("Вкл.", "On") : Ui.t("Выкл.", "Off"), on);
         volume.invalidate();
         long at = prefs.getLong("sleep_at", 0);
         int set = at > System.currentTimeMillis() ? prefs.getInt("sleep_min", 0) : 0;
         List<Chip> l = new ArrayList<>();
-        for (int m : SLEEP) l.add(new Chip(m == 0 ? "Выкл." : m == 60 ? "1 час" : m + " мин", m == set, () -> timer(m)));
-        sleep.show(set == 0 ? "Выкл." : "До " + DateFormat.getTimeFormat(act).format(new Date(at)), l);
+        for (int m : SLEEP) l.add(new Chip(m == 0 ? Ui.t("Выкл.", "Off") : m == 60 ? Ui.t("1 час", "1 hour") : m + Ui.t(" мин", " min"), m == set, () -> timer(m)));
+        sleep.show(set == 0 ? Ui.t("Выкл.", "Off") : Ui.t("До ", "Until ") + DateFormat.getTimeFormat(act).format(new Date(at)), l);
         l = new ArrayList<>();
         Sound.Out now = sound.current();
         String chosen = sound.chosen();
         for (Sound.Out o : sound.available()) l.add(new Chip(o.label(), o.id().equals(chosen), () -> {
-            if (!sound.choose(o)) say("Не удалось переключить на " + o.label());
+            if (!sound.choose(o)) say(Ui.t("Не удалось переключить на ", "Could not switch to ") + o.label());
             h.postDelayed(this::refresh, 300);
             h.postDelayed(this::refresh, 2500);
         }));
-        l.add(new Chip("Проверить звук", false, Sound::test));
-        out.show(now == null ? "Нет" : now.label(), l);
+        l.add(new Chip(Ui.t("Проверить звук", "Test sound"), false, Sound::test));
+        out.show(now == null ? Ui.t("Нет", "None") : now.label(), l);
         l = new ArrayList<>();
         boolean big = Screen.big(act), video = prefs.getBoolean("video", true);
         l.add(new Chip("1080p", !big, () -> { if (big) Screen.ask(act); }));
         l.add(new Chip("4K", big, () -> { if (!big) Screen.ask(act); }));
         if (Wall.hasVideo()) {
-            l.add(new Chip("Видео", video, () -> wall(true)));
-            l.add(new Chip("Картинка", !video, () -> wall(false)));
+            l.add(new Chip(Ui.t("Видео", "Video"), video, () -> wall(true)));
+            l.add(new Chip(Ui.t("Картинка", "Picture"), !video, () -> wall(false)));
         }
         screen.show(Screen.label(act), l);
         String st = Service.get(Service.state(act), "status");
-        update.show(st.equals("applied") || st.equals("ready") || st.equals("available") ? "Есть новое" : "", null);
+        update.show(st.equals("applied") || st.equals("ready") || st.equals("available") ? Ui.t("Есть новое", "New version") : "", null);
     }
 
     private void wall(boolean on) { prefs.edit().putBoolean("video", on).apply(); wallpaper.run(); refresh(); }
@@ -213,9 +213,9 @@ final class Panel extends FrameLayout {
     }
 
     private void power() {
-        new AlertDialog.Builder(act).setTitle("Питание").setItems(new String[]{"Спящий режим", "Перезагрузить", "Выключить"}, (d, i) -> {
+        new AlertDialog.Builder(act).setTitle(Ui.t("Питание", "Power")).setItems(new String[]{Ui.t("Спящий режим", "Sleep"), Ui.t("Перезагрузить", "Restart"), Ui.t("Выключить", "Turn off")}, (d, i) -> {
             if (i == 0) sleepNow(); else Service.send(act, i == 1 ? "restart" : "poweroff");
-        }).setNegativeButton("Отмена", null).show();
+        }).setNegativeButton(Ui.t("Отмена", "Cancel"), null).show();
     }
 
     private BluetoothAdapter adapter() {
@@ -226,11 +226,11 @@ final class Panel extends FrameLayout {
     /** Off: switches it on. On: the devices (new ones are added there) or off. */
     private void bluetooth() {
         BluetoothAdapter b = adapter();
-        if (b == null) { say("В этой приставке нет Bluetooth"); return; }
+        if (b == null) { say(Ui.t("В этой приставке нет Bluetooth", "This box has no Bluetooth")); return; }
         if (!b.isEnabled()) { b.enable(); h.postDelayed(this::refresh, 1500); return; }
-        new AlertDialog.Builder(act).setTitle("Bluetooth").setItems(new String[]{"Устройства", "Выключить"}, (d, i) -> {
+        new AlertDialog.Builder(act).setTitle("Bluetooth").setItems(new String[]{Ui.t("Устройства", "Devices"), Ui.t("Выключить", "Turn off")}, (d, i) -> {
             if (i == 0) open(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS, "com.android.tv.settings/.accessories.BluetoothAccessoryActivity"); else { b.disable(); h.postDelayed(this::refresh, 1500); }
-        }).setNegativeButton("Отмена", null).show();
+        }).setNegativeButton(Ui.t("Отмена", "Cancel"), null).show();
     }
 
     private void go(Intent i) { act.startActivity(i); }
@@ -241,7 +241,7 @@ final class Panel extends FrameLayout {
         for (Intent i : l)
             try { act.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
             catch (android.content.ActivityNotFoundException | SecurityException e) { /* the next one */ }
-        say("Этот раздел в сборке не найден");
+        say(Ui.t("Этот раздел в сборке не найден", "This section is missing in the build"));
     }
 
     private void say(String s) { Toast.makeText(act, s, Toast.LENGTH_SHORT).show(); }
@@ -303,7 +303,7 @@ final class Panel extends FrameLayout {
             setFocusable(true);
             setClickable(true);
             setDefaultFocusHighlightEnabled(false);
-            setContentDescription("Громкость");
+            setContentDescription(Ui.t("Громкость", "Volume"));
             p.setTextSize(px(20));
             p.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
             setOnClickListener(v -> { act.getSystemService(AudioManager.class).adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0); invalidate(); });
@@ -322,10 +322,10 @@ final class Panel extends FrameLayout {
             icon.draw(c);
             p.setColor(Color.WHITE);
             p.setTextAlign(Paint.Align.LEFT);
-            c.drawText(fixed ? "Громкость на телевизоре" : "Громкость", px(58), px(37), p);
+            c.drawText(fixed ? Ui.t("Громкость на телевизоре", "Volume is set on the TV") : Ui.t("Громкость", "Volume"), px(58), px(37), p);
             p.setColor(Ui.SKY);
             p.setTextAlign(Paint.Align.RIGHT);
-            if (!fixed) c.drawText(mute ? "Без звука" : Math.round(at * 100) + "%", w, px(37), p);
+            if (!fixed) c.drawText(mute ? Ui.t("Без звука", "Muted") : Math.round(at * 100) + "%", w, px(37), p);
             p.setStrokeCap(Paint.Cap.ROUND);
             p.setStrokeWidth(px(6));
             p.setColor(0x4DFFFFFF);

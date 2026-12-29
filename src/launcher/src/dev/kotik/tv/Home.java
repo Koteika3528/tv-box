@@ -36,9 +36,9 @@ public class Home extends Activity {
         "com.android.deskclock", Ui.TIME);
 
     /** The first set of tiles. An app that is not there yet opens its page in the store. */
-    private static final String FIRST = "com.google.android.youtube.tv ru.mts.mtstv com.android.vending org.videolan.vlc com.android.documentsui";
-    private static final Map<String, String> NAMES = Map.of("com.google.android.youtube.tv", "YouTube", "ru.mts.mtstv", "КИОН",
-        "com.android.vending", "Google Play", "org.videolan.vlc", "VLC", "com.android.documentsui", "Файлы");
+    private static final String FIRST = "com.google.android.youtube.tv org.xbmc.kodi com.android.vending org.videolan.vlc com.android.documentsui";
+    private static final Map<String, String> NAMES = Map.of("com.google.android.youtube.tv", "YouTube", "org.xbmc.kodi", "Kodi",
+        "com.android.vending", "Google Play", "org.videolan.vlc", "VLC", "com.android.documentsui", Ui.t("Файлы", "Files"));
     private final Handler h = new Handler(Looper.getMainLooper());
     private Sound sound;
     private Wall wall;
@@ -108,7 +108,7 @@ public class Home extends Activity {
         net = sign(bar, Ui.LAN, "net");
         out = sign(bar, Ui.HDMI, "screen");
         gear = sign(bar, Ui.GEAR, null);
-        gear.setContentDescription("Настройки");
+        gear.setContentDescription(Ui.t("Настройки", "Settings"));
         FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, Gravity.END);
         bp.setMargins(0, px(30), px(56), 0);
         base.addView(bar, bp);
@@ -268,11 +268,11 @@ public class Home extends Activity {
         NetworkCapabilities n = cm.getNetworkCapabilities(cm.getActiveNetwork());
         boolean wifi = n != null && n.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
         Ui.icon(net, wifi ? Ui.WIFI : Ui.LAN, 28);
-        net.setText(n == null ? "Нет сети" : "");
+        net.setText(n == null ? Ui.t("Нет сети", "No network") : "");
         net.setCompoundDrawablePadding(n == null ? px(9) : 0);
-        net.setContentDescription(n == null ? "Нет сети" : wifi ? "Wi-Fi" : "Кабель");
+        net.setContentDescription(n == null ? Ui.t("Нет сети", "No network") : wifi ? "Wi-Fi" : Ui.t("Кабель", "Ethernet"));
         Display d = getDisplay();
-        if (d != null) out.setText(d.getMode().getPhysicalWidth() + " × " + d.getMode().getPhysicalHeight() + " · " + Math.round(d.getMode().getRefreshRate()) + " Гц");
+        if (d != null) out.setText(d.getMode().getPhysicalWidth() + " × " + d.getMode().getPhysicalHeight() + " · " + Math.round(d.getMode().getRefreshRate()) + Ui.t(" Гц", " Hz"));
         out.setCompoundDrawablePadding(px(11));
     }
 
@@ -306,7 +306,7 @@ public class Home extends Activity {
             String p = chosen()[i];
             if (have.containsKey(p)) row.addView(app(have.get(p), pm, i)); else row.addView(absent(p, i));
         }
-        more = new Tile(this).set("Все приложения", dots());
+        more = new Tile(this).set(Ui.t("Все приложения", "All apps"), dots());
         more.setTag("more");
         more.setOnClickListener(v -> showAll(true));
         up(more);
@@ -362,16 +362,16 @@ public class Home extends Activity {
         String s = NAMES.getOrDefault(p, p);
         Tile t = new Tile(this).set(s, new Ui.Glyph(p.contains("youtube") || p.contains("vlc") ? Ui.PLAY : Ui.UPDATE, Ui.ink()));
         t.setTag(p);
-        t.setContentDescription(s + ", ещё не установлено");
-        t.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle(s + " ещё не установлен").setMessage("Открыть его страницу в Google Play?")
-            .setNegativeButton("Отмена", null).setPositiveButton("Открыть", (d, w) -> launch(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + p)), t)).show());
+        t.setContentDescription(s + Ui.t(", ещё не установлено", ", not installed yet"));
+        t.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle(s + Ui.t(" ещё не установлен", " is not installed yet")).setMessage(Ui.t("Открыть его страницу в Google Play?", "Open its page in Google Play?"))
+            .setNegativeButton(Ui.t("Отмена", "Cancel"), null).setPositiveButton(Ui.t("Открыть", "Open"), (d, w) -> launch(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + p)), t)).show());
         t.setOnLongClickListener(v -> { choose(at); return true; });
         up(t);
         return t;
     }
 
     private void menu(ComponentName c, String label, int at) {
-        List<String> n = new ArrayList<>(List.of(at >= 0 ? "Поставить сюда другое" : "На главный экран", "Открывать кнопкой ТВ", "Открывать синей кнопкой", "Набор иконок", "О приложении"));
+        List<String> n = new ArrayList<>(List.of(at >= 0 ? Ui.t("Поставить сюда другое", "Put another app here") : Ui.t("На главный экран", "Add to home screen"), Ui.t("Открывать кнопкой ТВ", "Open with the TV button"), Ui.t("Открывать синей кнопкой", "Open with the blue button"), Ui.t("Набор иконок", "Icon pack"), Ui.t("О приложении", "App info")));
         new AlertDialog.Builder(this).setTitle(label).setItems(n.toArray(new String[0]), (d, x) -> {
             switch (x) {
                 case 0: if (at >= 0) choose(at); else place(c.getPackageName()); break;
@@ -389,14 +389,14 @@ public class Home extends Activity {
         for (String k : new String[]{Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER})
             for (ResolveInfo r : query(k)) if (!Arrays.asList(chosen()).contains(r.activityInfo.packageName)) m.put(r.loadLabel(pm).toString(), r.activityInfo.packageName);
         String[] n = m.keySet().toArray(new String[0]);
-        new AlertDialog.Builder(this).setTitle("Что поставить сюда").setItems(n, (d, x) -> put(at, m.get(n[x]))).setNegativeButton("Отмена", null).show();
+        new AlertDialog.Builder(this).setTitle(Ui.t("Что поставить сюда", "What goes here?")).setItems(n, (d, x) -> put(at, m.get(n[x]))).setNegativeButton(Ui.t("Отмена", "Cancel"), null).show();
     }
 
     private void place(String p) {
-        if (Arrays.asList(chosen()).contains(p)) { Toast.makeText(this, "Уже на главном экране", Toast.LENGTH_SHORT).show(); return; }
+        if (Arrays.asList(chosen()).contains(p)) { Toast.makeText(this, Ui.t("Уже на главном экране", "Already on the home screen"), Toast.LENGTH_SHORT).show(); return; }
         String[] n = new String[chosen().length];
-        for (int i = 0; i < n.length; i++) n[i] = "Вместо «" + NAMES.getOrDefault(chosen()[i], label(chosen()[i])) + "»";
-        new AlertDialog.Builder(this).setTitle("Какое место").setItems(n, (d, x) -> put(x, p)).setNegativeButton("Отмена", null).show();
+        for (int i = 0; i < n.length; i++) n[i] = Ui.t("Вместо «", "Instead of “") + NAMES.getOrDefault(chosen()[i], label(chosen()[i])) + Ui.t("»", "”");
+        new AlertDialog.Builder(this).setTitle(Ui.t("Какое место", "Which place?")).setItems(n, (d, x) -> put(x, p)).setNegativeButton(Ui.t("Отмена", "Cancel"), null).show();
     }
 
     private String label(String p) {
@@ -413,11 +413,11 @@ public class Home extends Activity {
 
     private void chooseIcons() {
         Map<String, String> m = IconPack.installed(getPackageManager());
-        if (m.isEmpty()) { Toast.makeText(this, "Наборов иконок пока нет: установи любой в формате ADW или Nova", Toast.LENGTH_LONG).show(); return; }
+        if (m.isEmpty()) { Toast.makeText(this, Ui.t("Наборов иконок пока нет: установи любой в формате ADW или Nova", "No icon packs yet: install any pack in ADW or Nova format"), Toast.LENGTH_LONG).show(); return; }
         List<String> ids = new ArrayList<>(m.keySet()), names = new ArrayList<>(m.values());
         ids.add(0, null);
-        names.add(0, "Обычные иконки");
-        new AlertDialog.Builder(this).setTitle("Набор иконок").setItems(names.toArray(new String[0]), (d, x) -> {
+        names.add(0, Ui.t("Обычные иконки", "Default icons"));
+        new AlertDialog.Builder(this).setTitle(Ui.t("Набор иконок", "Icon pack")).setItems(names.toArray(new String[0]), (d, x) -> {
             if (ids.get(x) == null) prefs.edit().remove("icons").apply(); else prefs.edit().putString("icons", ids.get(x)).apply();
             apps();
         }).show();
@@ -439,10 +439,10 @@ public class Home extends Activity {
         l.setOrientation(LinearLayout.VERTICAL);
         l.setClipChildren(false);
         l.setPadding(px(58), px(34), px(58), px(30));
-        l.addView(Ui.text(this, "Все приложения", 40, true), pad(0, 20));
-        l.addView(tvHead = head("Для телевизора"), pad(0, 8));
+        l.addView(Ui.text(this, Ui.t("Все приложения", "All apps"), 40, true), pad(0, 20));
+        l.addView(tvHead = head(Ui.t("Для телевизора", "Made for TV")), pad(0, 8));
         l.addView(tv = new Shelf(this));
-        l.addView(otherHead = head("Остальные"), pad(6, 8));
+        l.addView(otherHead = head(Ui.t("Остальные", "Other")), pad(6, 8));
         l.addView(other = new Shelf(this));
         Glide.Page s = new Glide.Page(this);
         s.addView(l);
@@ -481,9 +481,9 @@ public class Home extends Activity {
         String v = Service.get(m, "new"), key = v + " " + System.currentTimeMillis() / 86_400_000L;
         if (!Service.get(m, "status").equals("applied") || key.equals(prefs.getString("later", "")) || panel.isOpen() || allOpen || !hasWindowFocus() || offer != null && offer.isShowing()) return;
         prefs.edit().putString("later", key).apply();
-        offer = new AlertDialog.Builder(this).setTitle("Готово обновление " + v)
-            .setMessage(Service.get(m, "notes").replace("\\n", "\n") + "\n\nПриставка перезагрузится, это около минуты, и откроет то же самое. «Позже»: обновится сама, когда её никто не смотрит.")
-            .setNegativeButton("Позже", null).setPositiveButton("Обновить сейчас", (d, w) -> Service.send(this, "reboot")).show();
+        offer = new AlertDialog.Builder(this).setTitle(Ui.t("Готово обновление ", "Update ready: ") + v)
+            .setMessage(Service.get(m, "notes").replace("\\n", "\n") + Ui.t("\n\nПриставка перезагрузится, это около минуты, и откроет то же самое. «Позже»: обновится сама, когда её никто не смотрит.", "\n\nThe box restarts in about a minute and opens what was on the screen. “Later”: it updates by itself when nobody is watching."))
+            .setNegativeButton(Ui.t("Позже", "Later"), null).setPositiveButton(Ui.t("Обновить сейчас", "Update now"), (d, w) -> Service.send(this, "reboot")).show();
     }
 
     // ---- starting apps
@@ -495,6 +495,6 @@ public class Home extends Activity {
     private void launch(Intent i, View from) {
         Bundle grow = from == null ? null : ActivityOptions.makeScaleUpAnimation(from, 0, 0, from.getWidth(), from.getHeight()).toBundle();
         try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED), grow); h.postDelayed(starting, 350); h.postDelayed(started, 12_000); }
-        catch (ActivityNotFoundException | SecurityException e) { Toast.makeText(this, "Не открылось", Toast.LENGTH_SHORT).show(); }
+        catch (ActivityNotFoundException | SecurityException e) { Toast.makeText(this, Ui.t("Не открылось", "Could not open it"), Toast.LENGTH_SHORT).show(); }
     }
 }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Kotik TV</string>
-    <string name="remote">Настройка пульта</string>
+    <string name="remote">Remote setup</string>
     <style name="Tv" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:colorAccent">#A5D8FF</item>
@@ -9,7 +9,7 @@
         <item name="android:windowAnimationStyle">@style/Fade</item>
         <item name="android:defaultFocusHighlightEnabled">false</item>
     </style>
-    <string name="update">Обновление системы</string>
+    <string name="update">System update</string>
     <style name="Ask" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:windowBackground">@drawable/ask</item>
         <item name="android:colorAccent">#A5D8FF</item>
@@ -34,5 +34,5 @@
         <item name="android:activityCloseEnterAnimation">@android:anim/fade_in</item>
         <item name="android:activityCloseExitAnimation">@android:anim/fade_out</item>
     </style>
-    <string name="mouse">Указатель для Chrome</string>
+    <string name="mouse">Pointer for Chrome</string>
 </resources>

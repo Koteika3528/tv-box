@@ -48,7 +48,7 @@ public class Clip extends Activity implements SurfaceHolder.Callback {
         l.setBackground(Ui.box(this, 0xF00C0C0F, 0x1FFFFFFF, 36));
         text = Ui.text(this, "", 21, false);
         text.setLineSpacing(0, 1.3f);
-        close = Ui.action(this, null, "Готово", 52, 26);
+        close = Ui.action(this, null, Ui.t("Готово", "Done"), 52, 26);
         close.setOnClickListener(v -> finish());
         l.addView(text);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
@@ -68,7 +68,7 @@ public class Clip extends Activity implements SurfaceHolder.Callback {
 
     private void next() {
         if (++at >= CLIPS.length) { text.setText(done.toString().trim()); video.setVisibility(View.INVISIBLE); return; }
-        text.setText(done + CLIPS[at][0] + "\nИграю " + SECONDS + " секунд…");
+        text.setText(done + CLIPS[at][0] + Ui.t("\nИграю ", "\nPlaying for ") + SECONDS + Ui.t(" секунд…", " seconds…"));
         MediaPlayer p = player = new MediaPlayer();
         chip = false;
         try {
@@ -76,14 +76,14 @@ public class Clip extends Activity implements SurfaceHolder.Callback {
             p.setSurface(video.getHolder().getSurface());
             p.setLooping(true);
             p.setVolume(0, 0);
-            p.setOnErrorListener((x, a, c) -> { result("не играет (" + a + ")"); return true; });
+            p.setOnErrorListener((x, a, c) -> { result(Ui.t("не играет (", "does not play (") + a + ")"); return true; });
             p.setOnPreparedListener(x -> { x.start(); look(); h.postDelayed(() -> result(null), SECONDS * 1000L); });
             p.prepareAsync();
-        } catch (IOException | IllegalStateException e) { result("не играет: " + e.getMessage()); }
+        } catch (IOException | IllegalStateException e) { result(Ui.t("не играет: ", "does not play: ") + e.getMessage()); }
     }
 
     private void look() {
-        new Thread(() -> { load = stat(); if (load.contains("декодер чипа")) chip = true; }).start();
+        new Thread(() -> { load = stat(); if (load.contains(CHIP)) chip = true; }).start();
         h.postDelayed(this::look, 2000);
     }
 
@@ -94,12 +94,15 @@ public class Clip extends Activity implements SurfaceHolder.Callback {
         if (s == null) {
             PersistableBundle m = p.getMetrics();
             long all = m.getLong(MediaPlayer.MetricsConstants.FRAMES), lost = m.getLong(MediaPlayer.MetricsConstants.FRAMES_DROPPED);
-            s = (chip ? "Видеочип" : "Только процессор") + ", потеряно кадров: " + lost + " из " + all + "\n" + line(load, "ЦП") + "\nДекодер: " + m.getString(MediaPlayer.MetricsConstants.CODEC_VIDEO);
+            s = (chip ? Ui.t("Видеочип", "Video chip") : Ui.t("Только процессор", "CPU only")) + Ui.t(", потеряно кадров: ", ", frames lost: ") + lost + Ui.t(" из ", " of ") + all + "\n" + line(load, Ui.t("ЦП", "CPU")) + Ui.t("\nДекодер: ", "\nDecoder: ") + m.getString(MediaPlayer.MetricsConstants.CODEC_VIDEO);
         }
         done.append(CLIPS[at][0]).append('\n').append(s).append("\n\n");
         stop();
         next();
     }
+
+    /** Words of tvstat, it answers in the language of the system too. */
+    static final String CPU = Ui.t("только процессор", "CPU only"), CHIP = Ui.t("декодер чипа", "chip decoder");
 
     static String line(String all, String start) { for (String s : all.split("\n")) if (s.startsWith(start)) return s; return ""; }
 

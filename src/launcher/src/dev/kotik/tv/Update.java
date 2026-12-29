@@ -34,14 +34,14 @@ public class Update extends Activity {
         l.setGravity(Gravity.CENTER);
         l.setBackgroundColor(Color.BLACK);
         l.setPadding(Ui.px(this, 180), 0, Ui.px(this, 180), 0);
-        head = Ui.text(this, "Обновление", 46, true);
+        head = Ui.text(this, Ui.t("Обновление", "Update"), 46, true);
         head.setGravity(Gravity.CENTER);
         text = Ui.text(this, "", 23, false);
         text.setTextColor(Ui.MUTED);
         text.setGravity(Gravity.CENTER);
         text.setPadding(0, Ui.px(this, 20), 0, Ui.px(this, 26));
         bar = new Wait(this);
-        btn = Ui.action(this, null, "Проверить", 58, 29);
+        btn = Ui.action(this, null, Ui.t("Проверить", "Check"), 58, 29);
         btn.setOnClickListener(v -> click());
         ver = Ui.text(this, "", 18, false);
         ver.setTextColor(Ui.MUTED);
@@ -54,7 +54,7 @@ public class Update extends Activity {
         p.topMargin = Ui.px(this, 22);
         l.addView(btn, p);
         l.addView(ver);
-        name = Ui.action(this, null, "Имя", 46, 23);
+        name = Ui.action(this, null, Ui.t("Имя", "Name"), 46, 23);
         name.setMaxWidth(Ui.px(this, 420));
         name.setMaxLines(1);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -63,13 +63,13 @@ public class Update extends Activity {
         tools.setGravity(Gravity.CENTER);
         tools.setClipChildren(false);
         tools.setClipToPadding(false);
-        TextView clip = Ui.action(this, null, "Проверка видео", 46, 23);
+        TextView clip = Ui.action(this, null, Ui.t("Проверка видео", "Video test"), 46, 23);
         clip.setOnClickListener(v -> startActivity(new android.content.Intent(this, Clip.class)));
-        when = Ui.action(this, null, "Обновлять", 46, 23);
+        when = Ui.action(this, null, Ui.t("Обновлять", "Schedule"), 46, 23);
         when.setOnClickListener(v -> {
-            AlertDialog d = new AlertDialog.Builder(this).setTitle("Когда обновлять самой")
-            .setItems(new String[]{"Ночью, с 3 до 7", "Днём, с 10 до 16", "В любое время, когда не смотрят", "Только вручную"}, (x, i) -> { send("when " + WHEN[i]); when.setText("…"); })
-            .setNegativeButton("Отмена", null).show();
+            AlertDialog d = new AlertDialog.Builder(this).setTitle(Ui.t("Когда обновлять самой", "When to update by itself"))
+            .setItems(new String[]{Ui.t("Ночью, с 3 до 7", "At night, 3 to 7 am"), Ui.t("Днём, с 10 до 16", "During the day, 10 am to 4 pm"), Ui.t("В любое время, когда не смотрят", "Any time nobody is watching"), Ui.t("Только вручную", "Only by hand")}, (x, i) -> { send("when " + WHEN[i]); when.setText("…"); })
+            .setNegativeButton(Ui.t("Отмена", "Cancel"), null).show();
             int at = java.util.Arrays.asList(WHEN).indexOf(get(state(), "when")); if (at > 0) d.getListView().post(() -> d.getListView().setSelection(at));
         });
         for (TextView t : new TextView[]{name, when, clip}) {
@@ -103,8 +103,8 @@ public class Update extends Activity {
         e.setSingleLine();
         e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(24)});
         String was = get(state(), "name"); e.setText(was); e.setSelection(e.length());
-        AlertDialog d = new AlertDialog.Builder(this).setTitle("Имя приставки").setMessage("Под ним её видят телефоны в домашней сети").setView(e)
-            .setNegativeButton("Отмена", null).setPositiveButton("Сохранить", (x, w) -> {
+        AlertDialog d = new AlertDialog.Builder(this).setTitle(Ui.t("Имя приставки", "Name of the box")).setMessage(Ui.t("Под ним её видят телефоны в домашней сети", "Phones in the home network see it under this name")).setView(e)
+            .setNegativeButton(Ui.t("Отмена", "Cancel"), null).setPositiveButton(Ui.t("Сохранить", "Save"), (x, w) -> {
                 String s = e.getText().toString().trim();
                 if (s.isEmpty()) return;
                 try { Files.write(new File(getFilesDir(), "name.new").toPath(), s.getBytes(StandardCharsets.UTF_8)); send("name"); }
@@ -114,7 +114,7 @@ public class Update extends Activity {
         e.postDelayed(() -> { if (e.length() == 0) { e.setText(was); e.setSelection(e.length()); } }, 700);
     }
 
-    private void send(String c) { if (Service.send(this, c)) sent = SystemClock.elapsedRealtime(); else text.setText("Не получилось записать команду"); }
+    private void send(String c) { if (Service.send(this, c)) sent = SystemClock.elapsedRealtime(); else text.setText(Ui.t("Не получилось записать команду", "Could not write the command")); }
     private Map<String, String> state() { return Service.state(this); }
 
     private static String get(Map<String, String> m, String k) { String v = m.get(k); return v == null ? "" : v; }
@@ -135,14 +135,14 @@ public class Update extends Activity {
         String[] p = m.split(":", 2);
         String v = p.length > 1 ? p[1] : "";
         switch (p[0]) {
-            case "done": return "Обновление установлено: " + v + ".";
-            case "back": return "Новая версия не запустилась, возвращена прежняя: " + v + ".";
-            case "net": return "Сервер обновлений не отвечает. Проверь интернет и попробуй ещё раз.";
-            case "sign": return "Подпись обновления не сошлась. Оно не будет установлено.";
-            case "base": return "Обновление предназначено для другой версии.";
-            case "space": return "Мало свободного места. Удали что-нибудь и попробуй ещё раз.";
-            case "file": case "unpack": case "part": return "Файл обновления скачался с ошибкой. Попробуй ещё раз.";
-            case "apply": return "Установить не удалось. Текущая система не изменилась.";
+            case "done": return Ui.t("Обновление установлено: ", "Update installed: ") + v + ".";
+            case "back": return Ui.t("Новая версия не запустилась, возвращена прежняя: ", "The new version did not start, the previous one is back: ") + v + ".";
+            case "net": return Ui.t("Сервер обновлений не отвечает. Проверь интернет и попробуй ещё раз.", "The update server does not answer. Check the internet and try again.");
+            case "sign": return Ui.t("Подпись обновления не сошлась. Оно не будет установлено.", "The signature of the update is wrong. It will not be installed.");
+            case "base": return Ui.t("Обновление предназначено для другой версии.", "This update is for another version.");
+            case "space": return Ui.t("Мало свободного места. Удали что-нибудь и попробуй ещё раз.", "Not enough free space. Delete something and try again.");
+            case "file": case "unpack": case "part": return Ui.t("Файл обновления скачался с ошибкой. Попробуй ещё раз.", "The update file is damaged. Try again.");
+            case "apply": return Ui.t("Установить не удалось. Текущая система не изменилась.", "The installation failed. The running system has not changed.");
             default: return m;
         }
     }
@@ -150,38 +150,38 @@ public class Update extends Activity {
     private void draw() {
         Map<String, String> m = state();
         String st = get(m, "status"), nw = get(m, "new"), notes = get(m, "notes").replace("\\n", "\n");
-        ver.setText("Установлена версия " + (get(m, "cur").isEmpty() ? "…" : get(m, "cur")));
-        name.setText("Имя: " + get(m, "name"));
+        ver.setText(Ui.t("Установлена версия ", "Installed version ") + (get(m, "cur").isEmpty() ? "…" : get(m, "cur")));
+        name.setText(Ui.t("Имя: ", "Name: ") + get(m, "name"));
         String wh = get(m, "when");
-        when.setText(wh.equals("off") ? "Обновлять: вручную" : wh.equals("day") ? "Обновлять: днём" : wh.equals("any") ? "Обновлять: когда не смотрят" : "Обновлять: ночью");
+        when.setText(wh.equals("off") ? Ui.t("Обновлять: вручную", "Updates: by hand") : wh.equals("day") ? Ui.t("Обновлять: днём", "Updates: during the day") : wh.equals("any") ? Ui.t("Обновлять: когда не смотрят", "Updates: when nobody watches") : Ui.t("Обновлять: ночью", "Updates: at night"));
         boolean wait = sent > 0 && SystemClock.elapsedRealtime() - sent < 12000 && new File(getFilesDir(), "cmd").exists();
-        if (wait || st.equals("checking")) { show("Ищу обновление", "", -1, null, ""); return; }
+        if (wait || st.equals("checking")) { show(Ui.t("Ищу обновление", "Looking for updates"), "", -1, null, ""); return; }
         switch (st) {
             case "available": {
                 String size = "";
                 try { size = "\n\n" + Formatter.formatShortFileSize(this, Long.parseLong(get(m, "size"))); } catch (NumberFormatException e) { /* no size */ }
-                show("Есть обновление " + nw, notes + size, -2, "Скачать", "download"); break;
+                show(Ui.t("Есть обновление ", "Update available: ") + nw, notes + size, -2, Ui.t("Скачать", "Download"), "download"); break;
             }
-            case "downloading": show("Скачиваю " + nw, "Приставкой можно пользоваться", num(get(m, "progress")), null, ""); break;
-            case "ready": show("Обновление " + nw + " готово", notes, -2, "Установить", "install"); break;
-            case "installing": show("Устанавливаю " + nw, "Приставкой можно пользоваться. Останется только перезагрузка.", num(get(m, "progress")), null, ""); break;
-            case "applied": show("Обновление " + nw + " установлено", wh.equals("off") ? "Включится после перезагрузки. Приставка откроет то же, что было." : "Включится после перезагрузки. Она пройдёт сама, когда приставку не смотрят, и откроет то же, что было.", -2, "Перезагрузить", "reboot"); break;
-            case "off": show("Обновления не настроены", "В этой сборке нет адреса сервера обновлений или ключа подписи.", -2, null, ""); break;
-            case "restart": show("Перезагружаюсь", "", -1, null, ""); break;
-            case "error": show("Не получилось", message(get(m, "msg")), -2, "Повторить", "check"); break;
+            case "downloading": show(Ui.t("Скачиваю ", "Downloading ") + nw, Ui.t("Приставкой можно пользоваться", "You can keep using the box"), num(get(m, "progress")), null, ""); break;
+            case "ready": show(Ui.t("Обновление ", "Update ") + nw + Ui.t(" готово", " is ready"), notes, -2, Ui.t("Установить", "Install"), "install"); break;
+            case "installing": show(Ui.t("Устанавливаю ", "Installing ") + nw, Ui.t("Приставкой можно пользоваться. Останется только перезагрузка.", "You can keep using the box. Only a restart will be left."), num(get(m, "progress")), null, ""); break;
+            case "applied": show(Ui.t("Обновление ", "Update ") + nw + Ui.t(" установлено", " is installed"), wh.equals("off") ? Ui.t("Включится после перезагрузки. Приставка откроет то же, что было.", "It starts after a restart. The box opens what was on the screen.") : Ui.t("Включится после перезагрузки. Она пройдёт сама, когда приставку не смотрят, и откроет то же, что было.", "It starts after a restart. The box restarts by itself when nobody is watching and opens what was on the screen."), -2, Ui.t("Перезагрузить", "Restart"), "reboot"); break;
+            case "off": show(Ui.t("Обновления не настроены", "Updates are not set up"), Ui.t("В этой сборке нет адреса сервера обновлений или ключа подписи.", "This build has no update server address or signing key."), -2, null, ""); break;
+            case "restart": show(Ui.t("Перезагружаюсь", "Restarting"), "", -1, null, ""); break;
+            case "error": show(Ui.t("Не получилось", "That did not work"), message(get(m, "msg")), -2, Ui.t("Повторить", "Try again"), "check"); break;
             case "none": {
                 String s = get(m, "msg"), c = get(m, "checked");
-                show("Установлена последняя версия", (s.isEmpty() ? "" : message(s) + "\n") + (c.isEmpty() ? "" : "Проверено " + c), -2, "Проверить", "check"); break;
+                show(Ui.t("Установлена последняя версия", "You have the latest version"), (s.isEmpty() ? "" : message(s) + "\n") + (c.isEmpty() ? "" : Ui.t("Проверено ", "Checked ") + c), -2, Ui.t("Проверить", "Check"), "check"); break;
             }
-            default: show("Служба обновлений запускается", "Обычно это меньше минуты", -1, null, "");
+            default: show(Ui.t("Служба обновлений запускается", "The update service is starting"), Ui.t("Обычно это меньше минуты", "It usually takes less than a minute"), -1, null, "");
         }
     }
 
     private void click() {
         if (act.equals("install"))
-            new AlertDialog.Builder(this).setTitle("Установить обновление?")
-                .setMessage("Займёт пару минут, потом приставка перезагрузится и откроет то же, что было. Если новая версия не запустится, вернётся прежняя.")
-                .setNegativeButton("Позже", null).setPositiveButton("Установить", (d, w) -> send("install")).show();
+            new AlertDialog.Builder(this).setTitle(Ui.t("Установить обновление?", "Install the update?"))
+                .setMessage(Ui.t("Займёт пару минут, потом приставка перезагрузится и откроет то же, что было. Если новая версия не запустится, вернётся прежняя.", "It takes a couple of minutes, then the box restarts and opens what was on the screen. If the new version does not start, the previous one comes back."))
+                .setNegativeButton(Ui.t("Позже", "Later"), null).setPositiveButton(Ui.t("Установить", "Install"), (d, w) -> send("install")).show();
         else if (!act.isEmpty()) send(act);
     }
 }

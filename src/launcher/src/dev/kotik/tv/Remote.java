@@ -14,8 +14,8 @@ import java.io.IOException;
 public class Remote extends Activity {
     /** Linux input codes: the .kl file in keylayout turns them into Android keys. */
     static final Object[][] KEYS = {
-        {"Вверх", 103}, {"Вниз", 108}, {"Влево", 105}, {"Вправо", 106}, {"OK", 352}, {"Назад", 158}, {"Домой", 172},
-        {"Меню", 139}, {"ТВ", 377}, {"Синяя", 401}, {"Источник", 241}, {"Громче", 115}, {"Тише", 114}, {"Без звука", 113}, {"Пуск и пауза", 164}, {"Питание", 116}};
+        {Ui.t("Вверх", "Up"), 103}, {Ui.t("Вниз", "Down"), 108}, {Ui.t("Влево", "Left"), 105}, {Ui.t("Вправо", "Right"), 106}, {"OK", 352}, {Ui.t("Назад", "Back"), 158}, {Ui.t("Домой", "Home"), 172},
+        {Ui.t("Меню", "Menu"), 139}, {Ui.t("ТВ", "TV"), 377}, {Ui.t("Синяя", "Blue"), 401}, {Ui.t("Источник", "Source"), 241}, {Ui.t("Громче", "Volume up"), 115}, {Ui.t("Тише", "Volume down"), 114}, {Ui.t("Без звука", "Muted"), 113}, {Ui.t("Пуск и пауза", "Play / pause"), 164}, {Ui.t("Питание", "Power"), 116}};
     private final Handler h = new Handler(Looper.getMainLooper());
     private TextView title, note;
     private Wait bar;
@@ -28,13 +28,13 @@ public class Remote extends Activity {
         l.setOrientation(LinearLayout.VERTICAL);
         l.setGravity(Gravity.CENTER);
         l.setBackgroundColor(Color.BLACK);
-        title = Ui.text(this, "Ищу приёмник", 60, true);
+        title = Ui.text(this, Ui.t("Ищу приёмник", "Looking for the receiver"), 60, true);
         title.setGravity(Gravity.CENTER);
         note = Ui.text(this, "", 23, false);
         note.setTextColor(Ui.MUTED);
         note.setGravity(Gravity.CENTER);
         note.setPadding(Ui.px(this, 160), Ui.px(this, 22), Ui.px(this, 160), Ui.px(this, 34));
-        TextView done = Ui.action(this, null, "Готово", 58, 29);
+        TextView done = Ui.action(this, null, Ui.t("Готово", "Done"), 58, 29);
         done.setOnClickListener(v -> finish());
         l.addView(title);
         l.addView(note);
@@ -56,7 +56,7 @@ public class Remote extends Activity {
 
     static String name(int code) {
         for (Object[] k : KEYS) if ((int) k[1] == code) return (String) k[0];
-        return "другая кнопка";
+        return Ui.t("другая кнопка", "another button");
     }
 
     private void learn() {
@@ -65,25 +65,25 @@ public class Remote extends Activity {
             ir = s;
             s.connect();
             String r = s.ask("STATUS");
-            if (!r.startsWith("READY")) { show("Приёмник не найден", "USB и Bluetooth пульты и клавиатуры работают без настройки. Если приёмник в приставке есть, включи в BIOS Enhanced Consumer IR и перезагрузи её."); return; }
-            String out = r.equals("READY 0") ? "" : " «Назад»: выйти.";
+            if (!r.startsWith("READY")) { show(Ui.t("Приёмник не найден", "No receiver found"), Ui.t("USB и Bluetooth пульты и клавиатуры работают без настройки. Если приёмник в приставке есть, включи в BIOS Enhanced Consumer IR и перезагрузи её.", "USB and Bluetooth remotes and keyboards work without any setup. If the box has a receiver, turn on Enhanced Consumer IR in the BIOS and restart it.")); return; }
+            String out = r.equals("READY 0") ? "" : Ui.t(" «Назад»: выйти.", " “Back” to leave.");
             for (int i = 0; i < KEYS.length && !stop; i++) {
-                show("Нажми «" + KEYS[i][0] + "»", (i + 1) + " из " + KEYS.length + ". Нет такой кнопки? Подожди 12 секунд, и я её пропущу." + out, true);
+                show(Ui.t("Нажми «", "Press “") + KEYS[i][0] + Ui.t("»", "”"), (i + 1) + Ui.t(" из ", " of ") + KEYS.length + Ui.t(". Нет такой кнопки? Подожди 12 секунд, и я её пропущу.", ". No such button? Wait 12 seconds and it is skipped.") + out, true);
                 r = s.ask("LEARN " + KEYS[i][1]);
                 if (r.startsWith("OK")) { ok++; misses = 0; }
                 else if (r.startsWith("DUP")) {
                     String[] p = r.split(" ");
                     if (p[2].equals("158")) { h.post(this::finish); return; }   // the receiver is ours now, so this is the only way out from the remote
-                    show("Эта кнопка уже занята", "Она записана как «" + name(Integer.parseInt(p[2])) + "». Попробуй другую.");
+                    show(Ui.t("Эта кнопка уже занята", "This button is taken"), Ui.t("Она записана как «", "It is saved as “") + name(Integer.parseInt(p[2])) + Ui.t("». Попробуй другую.", "”. Try another one."));
                     Thread.sleep(2200);
                     i--;
                 } else if (r.equals("TIMEOUT")) {
-                    if (++misses == 3 && ok == 0) { show("Пульт не слышно", "Проверь батарейки и тип пульта в BIOS: RC-6, Xbox или Generic. Повторить можно в быстрых настройках."); return; }
-                } else { show("Не получилось", r); return; }
+                    if (++misses == 3 && ok == 0) { show(Ui.t("Пульт не слышно", "Cannot hear the remote"), Ui.t("Проверь батарейки и тип пульта в BIOS: RC-6, Xbox или Generic. Повторить можно в быстрых настройках.", "Check the batteries and the remote type in the BIOS: RC-6, Xbox or Generic. You can try again from quick settings.")); return; }
+                } else { show(Ui.t("Не получилось", "That did not work"), r); return; }
             }
-            show("Пульт готов", "Запомнено кнопок: " + ok + ". Переучить можно в быстрых настройках.");
+            show(Ui.t("Пульт готов", "The remote is ready"), Ui.t("Запомнено кнопок: ", "Buttons learned: ") + ok + Ui.t(". Переучить можно в быстрых настройках.", ". You can teach it again from quick settings."));
         } catch (IOException e) {
-            if (!stop) show("Служба пульта не отвечает", "Перезагрузи приставку. Клавиатура пока работает.");
+            if (!stop) show(Ui.t("Служба пульта не отвечает", "The remote service does not answer"), Ui.t("Перезагрузи приставку. Клавиатура пока работает.", "Restart the box. A keyboard still works."));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

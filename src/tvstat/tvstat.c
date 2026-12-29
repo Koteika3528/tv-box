@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/system_properties.h>
 #include <sys/socket.h>
 #include <time.h>
 #include <unistd.h>
@@ -17,6 +18,8 @@ struct proc { int pid; unsigned long long t; };
 static struct proc old[MAXP], cur[MAXP];
 static int nold;
 
+static int russian; // the language of the system, asked anew for every client
+#define T(ru, en) (russian ? ru : en)
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec / 1e9; }
 
 static int slurp(const char *p, char *b, int n) {
@@ -84,7 +87,7 @@ static void report(int s) {
         if (k > cores) cores = k;
     }
     long mhz = num("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq");
-    P("ЦП");
+    P(T("ЦП", "CPU"));
     for (int k = 0; k <= cores; k++) {
         double t = tot[k] - pt[k];
         int u = t > 0 ? (int)(100 - 100.0 * (idle[k] - pi[k]) / t + .5) : 0;
@@ -92,7 +95,7 @@ static void report(int s) {
         if (!k) all = tot[0] - pt[0];
         pt[k] = tot[k]; pi[k] = idle[k];
     }
-    if (mhz > 0) P("  %ld МГц", mhz / 1000);
+    if (mhz > 0) P(T("  %ld МГц", "  %ld MHz"), mhz / 1000);
     long temp = -1;
     glob_t g;
     if (!glob("/sys/class/thermal/thermal_zone*/type", 0, 0, &g))
@@ -150,23 +153,23 @@ static void report(int s) {
         snprintf(p, sizeof p, "/proc/%d/cmdline", top);
         if (slurp(p, b, 256) <= 0) { snprintf(p, sizeof p, "/proc/%d/comm", top); slurp(p, b, 64); b[strcspn(b, "\n")] = 0; }
         char *q = strrchr(b, '/');
-        P("Больше всех: %.40s %d%%\n", q ? q + 1 : b, (int)(100.0 * best / all + .5));
+        P(T("Больше всех: %.40s %d%%\n", "Busiest: %.40s %d%%\n"), q ? q + 1 : b, (int)(100.0 * best / all + .5));
     }
     slurp("/proc/meminfo", b, sizeof b);
     char *a = strstr(b, "MemTotal:"), *c = strstr(b, "MemAvailable:");
-    if (a && c) P("ОЗУ %.1f из %.1f ГБ\n", (atol(a + 9) - atol(c + 13)) / 1048576.0, atol(a + 9) / 1048576.0);
+    if (a && c) P(T("ОЗУ %.1f из %.1f ГБ\n", "RAM %.1f of %.1f GB\n"), (atol(a + 9) - atol(c + 13)) / 1048576.0, atol(a + 9) / 1048576.0);
 
     long rc6 = num("/sys/class/drm/card*/gt/gt0/rc6_residency_ms"), gf = num("/sys/class/drm/card*/gt/gt0/rps_act_freq_mhz");
     if (rc6 >= 0) {
         int u = prc6 >= 0 ? (int)(100 - (rc6 - prc6) / dt / 10) : 0;
-        P("Видеочип %d%%  %ld МГц\n", u < 0 ? 0 : u > 100 ? 100 : u, gf < 0 ? 0 : gf);
+        P(T("Видеочип %d%%  %ld МГц\n", "GPU %d%%  %ld MHz\n"), u < 0 ? 0 : u > 100 ? 100 : u, gf < 0 ? 0 : gf);
         prc6 = rc6;
     }
     unsigned long long vid = hwpid ? engine(hwpid) : 0;
     int hv = vid > pvid ? (int)((vid - pvid) / dt / 1e7 + .5) : 0, sv = all ? (int)(100.0 * soft / all + .5) : 0;
-    if (hv > 0) P("Видео: декодер чипа %d%%, процессор %d%%\n", hv, sv);
-    else if (sv > 2) P("Видео: только процессор %d%%\n", sv);
-    else P("Видео: не идёт\n");
+    if (hv > 0) P(T("Видео: декодер чипа %d%%, процессор %d%%\n", "Video: chip decoder %d%%, CPU %d%%\n"), hv, sv);
+    else if (sv > 2) P(T("Видео: только процессор %d%%\n", "Video: CPU only %d%%\n"), sv);
+    else P(T("Видео: не идёт\n", "Video: not playing\n"));
     pvid = vid;
 
     unsigned long long rx = 0, tx = 0, sr = 0, sw = 0;
@@ -176,7 +179,7 @@ static void report(int s) {
         unsigned long long x, y;
         if (sscanf(l, " %31[^:]: %llu %*u %*u %*u %*u %*u %*u %*u %llu", i, &x, &y) == 3 && (!strncmp(i, "eth", 3) || !strncmp(i, "wlan", 4))) { rx += x; tx += y; }
     }
-    P("Сеть ↓ %.1f  ↑ %.1f Мбит/с\n", prx && rx >= prx ? (rx - prx) * 8 / dt / 1e6 : 0, ptx && tx >= ptx ? (tx - ptx) * 8 / dt / 1e6 : 0);
+    P(T("Сеть ↓ %.1f  ↑ %.1f Мбит/с\n", "Network ↓ %.1f  ↑ %.1f Mbit/s\n"), prx && rx >= prx ? (rx - prx) * 8 / dt / 1e6 : 0, ptx && tx >= ptx ? (tx - ptx) * 8 / dt / 1e6 : 0);
     prx = rx; ptx = tx;
     slurp("/proc/diskstats", b, sizeof b);
     for (char *l = strtok(b, "\n"); l; l = strtok(0, "\n")) {
@@ -184,7 +187,7 @@ static void report(int s) {
         unsigned long long x, y;
         if (sscanf(l, "%*d %*d %31s %*u %*u %llu %*u %*u %*u %llu", i, &x, &y) == 3 && ((!strncmp(i, "sd", 2) && !i[3]) || (!strncmp(i, "nvme", 4) && !strchr(i, 'p')))) { sr += x; sw += y; }
     }
-    P("Диск чтение %.1f  запись %.1f МБ/с\n", psr ? (sr - psr) * 512 / dt / 1e6 : 0, psw ? (sw - psw) * 512 / dt / 1e6 : 0);
+    P(T("Диск чтение %.1f  запись %.1f МБ/с\n", "Disk read %.1f  write %.1f MB/s\n"), psr ? (sr - psr) * 512 / dt / 1e6 : 0, psw ? (sw - psw) * 512 / dt / 1e6 : 0);
     psr = sr; psw = sw; pw = w;
     if (send(s, o, n, MSG_NOSIGNAL) < 0) return;
 }
@@ -195,6 +198,9 @@ int main(void) {
     if (!e || listen(atoi(e), 2)) return 1;
     for (;;) {
         int c = accept4(atoi(e), 0, 0, SOCK_CLOEXEC);
+        char lang[92] = "";
+        if (!__system_property_get("persist.sys.locale", lang)) __system_property_get("ro.product.locale", lang);
+        russian = !strncmp(lang, "ru", 2);
         if (c < 0) continue;
         report(c);
         close(c);

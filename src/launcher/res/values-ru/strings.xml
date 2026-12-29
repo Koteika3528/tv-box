@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote">Настройка пульта</string>
+    <string name="update">Обновление системы</string>
+    <string name="mouse">Указатель для Chrome</string>
+</resources>

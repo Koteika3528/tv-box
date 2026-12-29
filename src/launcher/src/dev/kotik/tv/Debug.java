@@ -61,7 +61,7 @@ final class Debug {
             try (LocalSocket k = new LocalSocket()) {
                 k.connect(new LocalSocketAddress("tvstat", LocalSocketAddress.Namespace.RESERVED));
                 s = new String(k.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            } catch (IOException e) { s = "Нет данных: " + e.getMessage() + "\n"; }
+            } catch (IOException e) { s = Ui.t("Нет данных: ", "No data: ") + e.getMessage() + "\n"; }
             String all = s;
             h.post(() -> { if (run) t.setText(all + own()); });
             try { Thread.sleep(1000); } catch (InterruptedException e) { return; }
@@ -71,9 +71,9 @@ final class Debug {
     private String own() {
         Display.Mode m = c.getDisplay().getMode();
         String[] p = SystemProperties.get("sys.tv.audio").split("\\.");
-        String a = p.length < 3 ? "нет" : (p[0].equals("hdmi") ? "HDMI" : p[0].equals("jack") ? "3,5 мм" : p[0]) + ", карта " + p[1] + ", порт " + p[2];
-        return "Экран " + m.getPhysicalWidth() + "x" + m.getPhysicalHeight() + ", " + Math.round(m.getRefreshRate()) + " Гц\n"
-            + "Звук " + a + "\nВерсия " + SystemProperties.get("ro.tv.build");
+        String a = p.length < 3 ? Ui.t("нет", "none") : (p[0].equals("hdmi") ? "HDMI" : p[0].equals("jack") ? Ui.t("3,5 мм", "3.5 mm") : p[0]) + Ui.t(", карта ", ", card ") + p[1] + Ui.t(", порт ", ", port ") + p[2];
+        return Ui.t("Экран ", "Screen ") + m.getPhysicalWidth() + "x" + m.getPhysicalHeight() + ", " + Math.round(m.getRefreshRate()) + Ui.t(" Гц\n", " Hz\n")
+            + Ui.t("Звук ", "Sound ") + a + Ui.t("\nВерсия ", "\nVersion ") + SystemProperties.get("ro.tv.build");
     }
 
     private void close() {

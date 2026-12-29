@@ -56,15 +56,15 @@ public class Keys extends BroadcastReceiver {
         int i = 0;
         for (int k = 0; k < l.size(); k++) if (l.get(k).id().equals(s.chosen())) i = k;
         Sound.Out o = l.get((i + 1) % l.size());
-        say(c, s.choose(o) ? "Звук: " + o.label() : "Не удалось переключить на " + o.label());
+        say(c, s.choose(o) ? Ui.t("Звук: ", "Sound: ") + o.label() : Ui.t("Не удалось переключить на ", "Could not switch to ") + o.label());
     }
 
     private static void app(Context c, String key) {
         String s = c.getSharedPreferences("home", Context.MODE_PRIVATE).getString(key, null);
         ComponentName n = s == null ? null : ComponentName.unflattenFromString(s);
-        if (n == null) { say(c, "Удерживай OK на приложении, чтобы назначить кнопку"); return; }
+        if (n == null) { say(c, Ui.t("Удерживай OK на приложении, чтобы назначить кнопку", "Hold OK on an app to assign this button")); return; }
         try { c.startActivity(new Intent(Intent.ACTION_MAIN).setComponent(n).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-        catch (android.content.ActivityNotFoundException | SecurityException e) { say(c, "Приложение удалено, назначь кнопку заново"); }
+        catch (android.content.ActivityNotFoundException | SecurityException e) { say(c, Ui.t("Приложение удалено, назначь кнопку заново", "The app is gone, assign the button again")); }
     }
 
     private static void say(Context c, String s) { Toast.makeText(c, s, Toast.LENGTH_SHORT).show(); }

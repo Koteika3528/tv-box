@@ -71,9 +71,9 @@ final class Wall extends FrameLayout implements SurfaceHolder.Callback {
                         lost = m.getLong(MediaPlayer.MetricsConstants.FRAMES_DROPPED);
                     } catch (IllegalStateException e) { return; }
                     boolean slow = frames - f > 30 && (lost - l) * 10 > frames - f;
-                    bad = s.contains("только процессор") || slow ? bad + 1 : 0;
+                    bad = s.contains(Clip.CPU) || slow ? bad + 1 : 0;
                     if (bad < 3) { postDelayed(watch, 5000); return; }
-                    Log.w("KotikTv", "wallpaper: 4K is too heavy, using 1080p. " + Clip.line(s, "Видео") + ", lost " + lost + " of " + frames);
+                    Log.w("KotikTv", "wallpaper: 4K is too heavy, using 1080p. " + Clip.line(s, Ui.t("Видео", "Video")) + ", lost " + lost + " of " + frames);
                     prefs().edit().putString("wall4k_bad", build()).apply();
                     surfaceCreated(video.getHolder());
                 });

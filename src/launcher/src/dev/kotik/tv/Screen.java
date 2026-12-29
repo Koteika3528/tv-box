@@ -18,17 +18,17 @@ final class Screen {
 
     static String label(Context c) {
         android.view.Display.Mode m = c.getSystemService(android.hardware.display.DisplayManager.class).getDisplay(0).getMode();
-        return (big(c) ? "4K" : m.getPhysicalHeight() + "p") + " · " + Math.round(m.getRefreshRate()) + " Гц";
+        return (big(c) ? "4K" : m.getPhysicalHeight() + "p") + " · " + Math.round(m.getRefreshRate()) + Ui.t(" Гц", " Hz");
     }
 
-    private static void send(Context c, String s) { if (!Service.send(c, s)) Toast.makeText(c, "Не получилось", Toast.LENGTH_LONG).show(); }
+    private static void send(Context c, String s) { if (!Service.send(c, s)) Toast.makeText(c, Ui.t("Не получилось", "That did not work"), Toast.LENGTH_LONG).show(); }
 
     static void ask(Activity a) {
         boolean big = big(a);
-        if (!big && !SystemProperties.getBoolean("sys.tv.can4k", false)) { Toast.makeText(a, "Этот телевизор не сообщает, что умеет 4K", Toast.LENGTH_LONG).show(); return; }
-        new AlertDialog.Builder(a).setTitle(big ? "Вернуть 1080p?" : "Включить 4K?")
-            .setMessage(big ? "Приставка перезагрузится." : "Приставка перезагрузится. Меню может стать менее плавным: видеочип в ней слабый. Если картинки не будет, через минуту вернётся 1080p.")
-            .setNegativeButton("Отмена", null).setPositiveButton(big ? "Вернуть" : "Включить", (d, w) -> send(a, big ? "screen1080" : "screen4k")).show();
+        if (!big && !SystemProperties.getBoolean("sys.tv.can4k", false)) { Toast.makeText(a, Ui.t("Этот телевизор не сообщает, что умеет 4K", "This TV does not report 4K support"), Toast.LENGTH_LONG).show(); return; }
+        new AlertDialog.Builder(a).setTitle(big ? Ui.t("Вернуть 1080p?", "Back to 1080p?") : Ui.t("Включить 4K?", "Turn on 4K?"))
+            .setMessage(big ? Ui.t("Приставка перезагрузится.", "The box will restart.") : Ui.t("Приставка перезагрузится. Меню может стать менее плавным: видеочип в ней слабый. Если картинки не будет, через минуту вернётся 1080p.", "The box will restart. Menus may get less smooth, its video chip is weak. If there is no picture, 1080p comes back in a minute."))
+            .setNegativeButton(Ui.t("Отмена", "Cancel"), null).setPositiveButton(big ? Ui.t("Вернуть", "Go back") : Ui.t("Включить", "Turn on"), (d, w) -> send(a, big ? "screen1080" : "screen4k")).show();
     }
 
     /** A new keyboard: the service gives it the English and Russian layouts. */
@@ -51,9 +51,9 @@ final class Screen {
             if (!SystemProperties.getBoolean("sys.tv.screen.new", false) || a.isDestroyed()) return;
             Runnable back = () -> send(a, "screen1080");
             h.postDelayed(back, 40_000);
-            new AlertDialog.Builder(a).setTitle("Оставить 4K?").setMessage("Без ответа через 40 секунд вернётся 1080p.").setCancelable(false)
-                .setNegativeButton("Вернуть 1080p", (d, w) -> { h.removeCallbacks(back); back.run(); })
-                .setPositiveButton("Оставить", (d, w) -> { h.removeCallbacks(back); send(a, "screenok"); }).show();
+            new AlertDialog.Builder(a).setTitle(Ui.t("Оставить 4K?", "Keep 4K?")).setMessage(Ui.t("Без ответа через 40 секунд вернётся 1080p.", "Without an answer 1080p comes back in 40 seconds.")).setCancelable(false)
+                .setNegativeButton(Ui.t("Вернуть 1080p", "Back to 1080p"), (d, w) -> { h.removeCallbacks(back); back.run(); })
+                .setPositiveButton(Ui.t("Оставить", "Keep"), (d, w) -> { h.removeCallbacks(back); send(a, "screenok"); }).show();
         }, 50_000);
     }
 }

@@ -52,9 +52,9 @@ drop=('ro.product.cpu.abilist','ro.system_ext.build.fingerprint=','ro.product.lo
 for f in sys.argv[1:]:
     s=[l for l in open(f).read().split('\n') if not l.startswith(drop)]
     if f.endswith('system/build.prop'):
-        s+=['','# TV box','ro.product.locale=ru-RU','ro.product.cpu.abilist=x86_64,x86,arm64-v8a,armeabi-v7a,armeabi',
+        s+=['','# TV box','ro.product.locale='+os.environ.get('TVBOX_LOCALE','en-US'),'ro.product.cpu.abilist=x86_64,x86,arm64-v8a,armeabi-v7a,armeabi',
             'ro.product.cpu.abilist32=x86,armeabi-v7a,armeabi','ro.product.cpu.abilist64=x86_64,arm64-v8a',  # the store picks Intel builds first
-            'ro.tv.google='+os.environ['GOOGLE'],'persist.sys.timezone=Europe/Moscow','atv.setup.bt_remote_pairing=false','ro.tv.build='+V,'ro.config.media_vol_default=12','persist.sys.fflag.override.settings_new_keyboard_ui=false','']
+            'ro.tv.google='+os.environ['GOOGLE'],'persist.sys.timezone='+os.environ.get('TVBOX_TZ','Etc/UTC'),'atv.setup.bt_remote_pairing=false','ro.tv.build='+V,'ro.config.media_vol_default=12','persist.sys.fflag.override.settings_new_keyboard_ui=false','']
     # a new value for every build: Android then looks at every app afresh (processor, permissions) after an update and after a rollback
     if '/system_ext/' in f: s+=['ro.system_ext.build.fingerprint=Kotik/tv/tv:14/'+V+':userdebug/dev-keys','']
     open(f,'w').write('\n'.join(s))

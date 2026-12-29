@@ -22,7 +22,7 @@ val() { sed -n "s/^$1=//p" m.txt | head -1; }
 state() { # status [k=v lines]
   [ -d /data/data/$P ] || return
   mkdir -p $C
-  { echo "status=$1"; shift; echo "cur=$CUR"; echo "checked=$(cat checked 2>/dev/null)"; echo "name=$(cat /data/tv/name 2>/dev/null || echo "ТВ-приставка")"; echo "when=$(when)"; for x in "$@"; do printf "%s\n" "$x"; done
+  { echo "status=$1"; shift; echo "cur=$CUR"; echo "checked=$(cat checked 2>/dev/null)"; echo "name=$(cat /data/tv/name 2>/dev/null || echo "TV box")"; echo "when=$(when)"; for x in "$@"; do printf "%s\n" "$x"; done
     [ -f m.txt ] && { echo "new=$(val ver)"; echo "size=$(val size)"; sed -n '/^notes/p' m.txt; }; } > $C/state.tmp
   chown $(stat -c %u:%g /data/data/$P) $C $C/state.tmp; restorecon $C $C/state.tmp 2>/dev/null; mv $C/state.tmp $C/state
 }

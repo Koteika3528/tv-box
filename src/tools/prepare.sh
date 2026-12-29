@@ -13,9 +13,9 @@ mkdir -p x21
 [ -f x21/system.img ] || { rm -rf x21/t; fsck.erofs --extract=x21/t iso21/system.efs >/dev/null; mv x21/t/system.img x21/; rm -rf x21/t; }
 [ -d x21/ird ] || { mkdir x21/ird; (cd x21/ird; zcat ../../iso21/initrd.img | cpio -idm --quiet); }
 [ -d x21/inst ] || unsquashfs -q -n -no-xattrs -d x21/inst iso21/install.sfs >/dev/null
-[ -d gapps/z/system ] || unzip -q -o "$(realpath "$2")" -d gapps/z
+mkdir -p gapps; [ -d gapps/z/system ] || unzip -q -o "$(realpath "$2")" -d gapps/z
 J=14-robolectric-10818077
-[ -f android-all.jar ] || { curl -fL -o a.jar https://repo1.maven.org/maven2/org/robolectric/android-all/$J/android-all-$J.jar
+[ -n "${TVBOX_PREBUILT:-}" ] || [ -f android-all.jar ] || { curl -fL -o a.jar https://repo1.maven.org/maven2/org/robolectric/android-all/$J/android-all-$J.jar
   [ "$(sha1sum a.jar | cut -c1-40)" = "$(curl -fsL https://repo1.maven.org/maven2/org/robolectric/android-all/$J/android-all-$J.jar.sha1 | cut -c1-40)" ] && mv a.jar android-all.jar; }
 [ -f wp/test-h264.mp4 ] || bash "$SRC/tools/testclips.sh"
 du -sh x21 iso21 gapps; echo PREPARE-OK

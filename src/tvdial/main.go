@@ -45,7 +45,7 @@ func name() string {
 	if s := one("/data/tv/name"); s != "" {
 		return s
 	}
-	return "ТВ-приставка"
+	return "TV box"
 }
 func esc(s string) string { var b bytes.Buffer; xml.EscapeText(&b, []byte(s)); return b.String() }
 

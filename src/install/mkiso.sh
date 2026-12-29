@@ -38,8 +38,8 @@ while [ $i -lt 40 ]; do
 done
 if [ -f /src/system.efs ]; then
   b=$(basename $d); p=$(readlink -f /sys/class/block/$b); [ -f $p/partition ] && b=$(basename $(dirname $p)); echo $b > /run/srcdev
-  mount -t erofs -o ro,loop /src/system.efs /simg || echo "Файл системы на флешке не читается, запиши её заново" > /run/error
-else echo "Не вижу установочную флешку. Вынь её, вставь в другой порт и попробуй снова" > /run/error; fi
+  mount -t erofs -o ro,loop /src/system.efs /simg || echo "The system file on the stick cannot be read, write the stick again" > /run/error
+else echo "The installation stick is not visible. Remove it, use another port and try again" > /run/error; fi
 /bin/setup
 echo; echo "Setup stopped. Shell:"; exec sh
 E

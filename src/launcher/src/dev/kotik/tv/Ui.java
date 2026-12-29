@@ -17,6 +17,9 @@ import android.widget.TextView;
 
 /** Shared look: almost clear glass with a thin light line; what is in focus is denser, blue, with a white line. Sizes are in units of 1/1280 of the width. */
 final class Ui {
+    /** Russian on a Russian system, English everywhere else. */
+    static String t(String ru, String en) { return java.util.Locale.getDefault().getLanguage().equals("ru") ? ru : en; }
+
     static final int LINE2 = 0xFF4A4A52, MUTED = 0xFFA6A6AD, BLUE = 0xFF3D9BFF;
 
     static final String GEAR = "M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0 -6zM10.37 5.19L10.55 2.71A9.4 9.4 0 0 1 13.45 2.71L13.63 5.19A7.0 7.0 0 0 1 15.66 6.03L17.54 4.41A9.4 9.4 0 0 1 19.59 6.46L17.97 8.34A7.0 7.0 0 0 1 18.81 10.37L21.29 10.55A9.4 9.4 0 0 1 21.29 13.45L18.81 13.63A7.0 7.0 0 0 1 17.97 15.66L19.59 17.54A9.4 9.4 0 0 1 17.54 19.59L15.66 17.97A7.0 7.0 0 0 1 13.63 18.81L13.45 21.29A9.4 9.4 0 0 1 10.55 21.29L10.37 18.81A7.0 7.0 0 0 1 8.34 17.97L6.46 19.59A9.4 9.4 0 0 1 4.41 17.54L6.03 15.66A7.0 7.0 0 0 1 5.19 13.63L2.71 13.45A9.4 9.4 0 0 1 2.71 10.55L5.19 10.37A7.0 7.0 0 0 1 6.03 8.34L4.41 6.46A9.4 9.4 0 0 1 6.46 4.41L8.34 6.03A7.0 7.0 0 0 1 10.37 5.19z";

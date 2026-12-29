@@ -41,8 +41,8 @@ final class Sound {
     }
 
     private Out out(String id) {
-        if (id.equals(AUTO)) return new Out(AUTO, "Автоматически");
-        if (id.startsWith("jack")) return new Out("jack", "Наушники");
+        if (id.equals(AUTO)) return new Out(AUTO, Ui.t("Автоматически", "Automatic"));
+        if (id.startsWith("jack")) return new Out("jack", Ui.t("Наушники", "Headphones"));
         if (id.startsWith("hdmi")) {
             String n = SystemProperties.get("sys.tv.audio.name" + id.substring(4));
             return new Out(id, n.isEmpty() ? "HDMI" : "HDMI, " + n);
@@ -58,7 +58,7 @@ final class Sound {
         for (String k : new String[]{"BT", "USB"}) if (find(k) != null) l.add(out(k));
         String c = chosen();
         for (Out o : l) if (o.id.equals(c)) return l;
-        l.add(new Out(c, out(c).label + " (не подключено)"));
+        l.add(new Out(c, out(c).label + Ui.t(" (не подключено)", " (not connected)")));
         return l;
     }
 
